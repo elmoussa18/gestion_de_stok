@@ -53,14 +53,15 @@ class Boutique extends Model
         return $this->hasMany(Abonnement::class);
     }
 
-    /** Abonnement actif dont la période a déjà commencé (le plus récent). */
-    public function abonnementCourant(): HasOne
-    {
-        return $this->hasOne(Abonnement::class)->ofMany(
-            ['debut_at' => 'max'],
-            fn ($q) => $q->where('statut', Abonnement::STATUT_ACTIF)->whereDate('debut_at', '<=', today())
-        );
-    }
+/** Abonnement actif dont la période a déjà commencé (le plus récent). */
+public function abonnementCourant(): HasOne
+{
+    return $this->hasOne(Abonnement::class)
+        ->where('statut', Abonnement::STATUT_ACTIF)
+        ->whereDate('debut_at', '<=', today())
+        ->orderByDesc('debut_at')
+        ->orderByDesc('created_at');
+}
 
     public function paiements(): HasMany
     {
